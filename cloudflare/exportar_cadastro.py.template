@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""
+ESR Race Control - Exportar cadastro do servidor local para SQL D1
+Usage: python exportar_cadastro.py server/server_config.json
+Output: importar_cadastro.sql (execute no Console D1 após schema.sql)
+
+NOTE: Só funciona em banco vazio (revision 0) para não sobrescrever corrida em andamento.
+"""
+
+import json
+import sys
+import os
+
+def main():
+    if len(sys.argv) < 2:
+        print("Usage: python exportar_cadastro.py <caminho_server_config.json>")
+        sys.exit(1)
+
+    config_path = sys.argv[1]
+    if not os.path.exists(config_path):
+        print(f"Arquivo não encontrado: {config_path}")
+        sys.exit(1)
+
+    with open(config_path, 'r', encoding='utf-8') as f:
+        cfg = json.load(f)
+
+    categories = cfg.get('categories', [])
+    drivers = cfg.get('drivers', {})
+    car_models = cfg.get('car_models', {})
+    grid = cfg.get('grid', {})
+
+    # Validar categorias referenciadas
+    for cat in list(drivers.values()) + list(car_models.values()):
+        if cat not in categories:
+            print(f"AVISO: Categoria '{cat}' referenciada mas não está em 'categories'")
+
+    for cat in grid:
+        if cat not in categories:
+            print(f"AVISO: Grid para categoria '{cat}' mas não está em 'categories'")
+
+    lines = []
+    lines.append("-- ESR Race Control - Importação de cadastro local")
+    lines.append("-- Execute APÓS schema.sql no Console D1")
+    lines.append("-- Só use em banco vazio (revision 0)")
+    lines.append("")
+
+    # Categorias (layout default single, ajuste manual se double)
+    for cat in categories:
+        lines.append(f"INSERT OR IGNORE INTO categories (name, layout) VALUES ('{cat}', 'single');")
+
+    # Drivers
+    for driver, cat in drivers.items():
+        # Escape aspas simples
+        driver_esc = driver.replace("'", "''")
+        lines.append(f"INSERT OR IGNORE INTO drivers (name, category) VALUES ('{driver_esc}', '{cat}');")
+
+    # Car models
+    for model, cat in car_models.items():
+        model_esc = model.replace("'", "''")
+        lines.append(f"INSERT OR IGNORE INTO car_models (model, category) VALUES ('{model_esc}', '{cat}');")
+
+    # Grid
+    for cat, lanes in grid.items():
+        if isinstance(lanes, list):
+            for lane_idx, lane in enumerate(lanes, 1):
+                if isinstance(lane, list):
+                    for pos_idx, driver in enumerate(lane, 1):
+                        driver_esc = driver.replace("'", "''")
+                        lines.append(f"INSERT OR IGNORE INTO grid (category, lane, position, driver) VALUES ('{cat}', {lane_idx}, {pos_idx}, '{driver_esc}');")
+                else:
+                    # Fila única representada como array simples
+                    driver_esc = lane.replace("'", "''")
+                    lines.append(f"INSERT OR IGNORE INTO grid (category, lane, position, driver) VALUES ('{cat}', 1, {pos_idx}, '{driver_esc}');")
+
+    output = '\n'.join(lines)
+    out_path = 'importar_cadastro.sql'
+    with open(out_path, 'w', encoding='utf-8') as f:
+        f.write(output)
+
+    print(f"Gerado: {out_path}")
+    print(f"Linhas: {len(lines)}")
+    print("Execute no Console D1 do Cloudflare APÓS rodar schema.sql")
+
+if __name__ == '__main__':
+    main()

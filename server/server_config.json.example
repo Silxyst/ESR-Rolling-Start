@@ -1,0 +1,23 @@
+{
+  "admin_token": "GERE_UM_TOKEN_ALEATORIO_COM_32_CARACTERES_OU_MAIS",
+  "categories": ["HYPERCAR", "LMGT3"],
+  "drivers": {
+    "PilotoExemplo1": "HYPERCAR",
+    "PilotoExemplo2": "LMGT3"
+  },
+  "car_models": {
+    "ferrari_499p": "HYPERCAR",
+    "porsche_963": "HYPERCAR",
+    "ferrari_296_gt3": "LMGT3",
+    "porsche_911_gt3_r": "LMGT3"
+  },
+  "grid": {
+    "HYPERCAR": [
+      ["PilotoExemplo1", "PilotoExemplo3"],
+      ["PilotoExemplo2", "PilotoExemplo4"]
+    ],
+    "LMGT3": [
+      ["PilotoExemplo5", "PilotoExemplo6", "PilotoExemplo7"]
+    ]
+  }
+}

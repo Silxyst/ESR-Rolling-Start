@@ -1,0 +1,31 @@
+[network]
+# URL do servidor (Worker Cloudflare ou servidor local)
+# Worker: https://esr-race-control.SUA_CONTA.workers.dev
+# Local:  http://IP_DO_SERVIDOR:8765
+url = https://esr-race-control.SUA_CONTA.workers.dev
+
+# Modo de operação
+# online  = usa URL acima (Worker ou servidor local)
+# offline = modo teste sem rede (apenas HUD local)
+mode = online
+
+# Token admin (APENAS para o app Race Control do administrador)
+# Pilotos DEIXAM VAZIO
+admin_token =
+
+[hud]
+# Configurações visuais do HUD
+width = 340
+height = 300
+show_speed = true
+show_gap = true
+show_radar = true
+
+[formation]
+# Parâmetros de formação (metros)
+min_gap = 7
+ideal_min_gap = 10
+ideal_max_gap = 14
+max_gap = 18
+lane_tolerance = 2.5
+speed_limit = 80

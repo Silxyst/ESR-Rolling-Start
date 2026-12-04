@@ -1,0 +1,20 @@
+[ABOUT]
+NAME = ESR Rolling Start
+AUTHOR = Elite SimRacing
+VERSION = 0.7.0
+DESCRIPTION = HUD de formação e largada rolante para Assetto Corsa + CSP
+
+[CORE]
+LAZY = NONE
+
+[WINDOW_MAIN]
+ID = main
+NAME = ESR Rolling Start
+FUNCTION_MAIN = windowMain
+FLAGS = FADING, NO_BACKGROUND, FLOATING_TITLE_BAR
+PADDING = 8
+SIZE = 340, 290
+
+[CONFIG]
+# Edite a URL no arquivo ESRRollingStart.lua (linha 2):
+# local URL = 'https://esr-race-control.SUA_CONTA.workers.dev'

@@ -1,0 +1,76 @@
+/**
+ * ESR Race Control - D1 Database Schema
+ * 
+ * DEPLOY INSTRUCTIONS:
+ * 1. Create D1 database 'esr-race-control-db' in Cloudflare
+ * 2. Open D1 Console
+ * 3. Paste and execute this entire script
+ * 4. Verify tables created: categories, drivers, car_models, grid, state
+ * 
+ * Adjust category names to match your server_config.json
+ */
+
+-- Tabela de estado global (revisão + snapshot completo)
+CREATE TABLE IF NOT EXISTS state (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
+
+-- Categorias configuradas (metadados)
+CREATE TABLE IF NOT EXISTS categories (
+  name TEXT PRIMARY KEY,
+  layout TEXT DEFAULT 'single',  -- 'single' ou 'double'
+  created_at INTEGER DEFAULT (strftime('%s', 'now'))
+);
+
+-- Mapeamento piloto -> categoria
+CREATE TABLE IF NOT EXISTS drivers (
+  name TEXT PRIMARY KEY,
+  category TEXT NOT NULL,
+  FOREIGN KEY (category) REFERENCES categories(name)
+);
+
+-- Mapeamento model_id do carro -> categoria
+CREATE TABLE IF NOT EXISTS car_models (
+  model TEXT PRIMARY KEY,
+  category TEXT NOT NULL,
+  FOREIGN KEY (category) REFERENCES categories(name)
+);
+
+-- Grid oficial por categoria (opcional)
+-- Fila dupla: lane 1 (esquerda), lane 2 (direita)
+-- Fila única: lane 1 apenas
+CREATE TABLE IF NOT EXISTS grid (
+  category TEXT NOT NULL,
+  lane INTEGER NOT NULL,      -- 1 ou 2
+  position INTEGER NOT NULL,  -- 1, 2, 3...
+  driver TEXT NOT NULL,
+  PRIMARY KEY (category, lane, position),
+  FOREIGN KEY (category) REFERENCES categories(name)
+);
+
+-- Inserir categorias padrão (ajuste conforme seu server_config.json)
+INSERT OR IGNORE INTO categories (name, layout) VALUES
+  ('HYPERCAR', 'double'),
+  ('LMGT3', 'single');
+
+-- Exemplos de drivers (remova/comente se não usar)
+-- INSERT OR IGNORE INTO drivers (name, category) VALUES
+--   ('Piloto Exemplo', 'HYPERCAR');
+
+-- Exemplos de car_models (remova/comente se não usar)
+-- INSERT OR IGNORE INTO car_models (model, category) VALUES
+--   ('ferrari_499p', 'HYPERCAR'),
+--   ('porsche_963', 'HYPERCAR'),
+--   ('ferrari_296_gt3', 'LMGT3');
+
+-- Estado inicial vazio
+INSERT OR IGNORE INTO state (key, value) VALUES
+  ('global', '{"revision":0,"categories":{"HYPERCAR":{"phase":"idle","limit":false,"revision":0,"formation_id":0},"LMGT3":{"phase":"idle","limit":false,"revision":0,"formation_id":0}},"drivers":{},"car_models":{},"grid":{}}');
+
+-- Verificação
+-- SELECT * FROM categories;
+-- SELECT * FROM drivers;
+-- SELECT * FROM car_models;
+-- SELECT * FROM grid;
+-- SELECT * FROM state;

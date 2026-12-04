@@ -1,5 +1,5 @@
 {
-  "admin_token": "CHANGE_THIS_TO_A_LONG_RANDOM_TOKEN",
+  "admin_token": "CHANGE_THIS_TO_A_LONG_RANDOM_TOKEN_MIN_16_CHARS",
   "categories": ["HYPERCAR", "LMGT3"],
   "drivers": {},
   "car_models": {},

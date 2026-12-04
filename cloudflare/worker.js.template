@@ -1,0 +1,169 @@
+/**
+ * ESR Race Control - Cloudflare Worker
+ * 
+ * DEPLOY INSTRUCTIONS:
+ * 1. Copy this file to worker.js (or paste content in Cloudflare dashboard)
+ * 2. Create D1 database 'esr-race-control-db'
+ * 3. Run schema.sql in D1 console
+ * 4. Add D1 binding named 'DB' pointing to the database
+ * 5. Add Secret 'ADMIN_TOKEN' with a random 32+ char string
+ * 6. Deploy
+ * 
+ * DO NOT COMMIT REAL TOKENS. This is a template.
+ */
+
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    const path = url.pathname;
+    const method = request.method;
+
+    // CORS headers (optional, CSP apps don't need CORS)
+    const corsHeaders = {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+    };
+
+    if (method === 'OPTIONS') {
+      return new Response(null, { headers: corsHeaders });
+    }
+
+    // Helper: verify admin token
+    function checkAuth(req) {
+      const auth = req.headers.get('Authorization') || '';
+      const expected = 'Bearer ' + env.ADMIN_TOKEN;
+      // Constant-time comparison
+      if (auth.length !== expected.length) return false;
+      let diff = 0;
+      for (let i = 0; i < auth.length; i++) {
+        diff |= auth.charCodeAt(i) ^ expected.charCodeAt(i);
+      }
+      return diff === 0;
+    }
+
+    // Helper: JSON response
+    function json(data, status = 200) {
+      return new Response(JSON.stringify(data), {
+        status,
+        headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...corsHeaders }
+      });
+    }
+
+    // Helper: error response
+    function error(msg, status = 400) {
+      return json({ error: msg }, status);
+    }
+
+    // GET /state - public state
+    if (method === 'GET' && path === '/state') {
+      const state = await env.DB.prepare('SELECT value FROM state WHERE key = ?').bind('global').first();
+      if (!state) return json({ revision: 0, categories: {}, drivers: {}, car_models: {}, grid: {} });
+      return json(JSON.parse(state.value));
+    }
+
+    // GET /admin/check - verify token
+    if (method === 'GET' && path === '/admin/check') {
+      const authorized = checkAuth(request);
+      return json({ authorized }, authorized ? 200 : 403);
+    }
+
+    // POST /admin/command - admin actions
+    if (method === 'POST' && path === '/admin/command') {
+      if (!checkAuth(request)) return error('Unauthorized', 403);
+
+      let body;
+      try {
+        body = await request.json();
+      } catch {
+        return error('Invalid JSON');
+      }
+
+      const { category, action } = body;
+      if (!category || !action) return error('Missing category or action');
+
+      // Valid actions
+      const validActions = ['formation', 'limit_on', 'limit_off', 'green', 'abort', 'reset'];
+      if (!validActions.includes(action)) return error('Unknown action');
+
+      // Load current state
+      let stateRow = await env.DB.prepare('SELECT value FROM state WHERE key = ?').bind('global').first();
+      let state = stateRow ? JSON.parse(stateRow.value) : {
+        revision: 0,
+        categories: {},
+        drivers: {},
+        car_models: {},
+        grid: {}
+      };
+
+      // Initialize categories if empty (from env or defaults)
+      if (Object.keys(state.categories).length === 0) {
+        // Categories should be defined in the worker or loaded from D1
+        // For now, use defaults matching server_config.json
+        state.categories = {
+          HYPERCAR: { phase: 'idle', limit: false, revision: 0, formation_id: 0, layout: 'double' },
+          LMGT3: { phase: 'idle', limit: false, revision: 0, formation_id: 0, layout: 'single' }
+        };
+      }
+
+      // Validate category
+      const targets = category === 'ALL' ? Object.keys(state.categories) : [category];
+      for (const cat of targets) {
+        if (!state.categories[cat]) return error('Unknown category: ' + cat);
+      }
+
+      // Execute action
+      state.revision += 1;
+      const newRevision = state.revision;
+
+      for (const cat of targets) {
+        const c = state.categories[cat];
+        switch (action) {
+          case 'formation':
+            c.phase = 'formation';
+            c.limit = true;
+            c.formation_id = newRevision;
+            c.revision = newRevision;
+            break;
+          case 'limit_on':
+            c.limit = true;
+            c.revision = newRevision;
+            break;
+          case 'limit_off':
+            c.limit = false;
+            c.revision = newRevision;
+            break;
+          case 'green':
+            if (c.phase !== 'formation') {
+              return error('Start or restart formation before green; select unreleased classes separately');
+            }
+            c.phase = 'green';
+            c.limit = false;
+            c.revision = newRevision;
+            break;
+          case 'abort':
+            if (c.phase === 'green') continue; // Never abort released class
+            c.phase = 'aborted';
+            c.limit = true;
+            c.revision = newRevision;
+            break;
+          case 'reset':
+            c.phase = 'idle';
+            c.limit = false;
+            c.formation_id = newRevision;
+            c.revision = newRevision;
+            break;
+        }
+      }
+
+      // Save state
+      await env.DB.prepare('INSERT OR REPLACE INTO state (key, value) VALUES (?, ?)')
+        .bind('global', JSON.stringify(state))
+        .run();
+
+      return json(state);
+    }
+
+    return error('Not found', 404);
+  }
+};

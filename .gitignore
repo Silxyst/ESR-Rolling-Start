@@ -22,19 +22,47 @@ wheels/
 venv/
 env/
 ENV/
+.pytest_cache/
+.coverage
+htmlcov/
 
-# IDE
+# IDE / Editors
 .vscode/
 .idea/
 *.swp
 *.swo
+*~
+*.sublime-project
+*.sublime-workspace
 
 # OS
 .DS_Store
 Thumbs.db
+ehthumbs.db
+Desktop.ini
 
 # Logs
 *.log
+py_log.txt
+logs/
 
-# Certificados grandes (opcional - já existe no repo)
-# cacert.pem
+# Secrets / Config local (não commitar tokens reais)
+server/server_config.local.json
+*.local.ini
+*.local.json
+
+# Assetto Corsa / CSP logs (gerados em runtime)
+# Documentos/Assetto Corsa/logs/
+
+# Cloudflare deploy files (contêm lógica de deploy, não commitar se tiverem segredos)
+# cloudflare/worker.js
+# cloudflare/schema.sql
+# cloudflare/exportar_cadastro.py
+
+# Certificados grandes (já incluído no repo propositalmente para app Python)
+# apps/python/ESRRollingStart/cacert.pem
+
+# Build artifacts
+*.zip
+*.tar.gz
+*.rar
