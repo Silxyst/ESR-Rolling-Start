@@ -1,0 +1,1 @@
+16 verificações Lua com interfaces simuladas passaram: autenticação automática, recusa de credencial inválida, revogação, cadastro, formação independente, limite manual, fila dupla, alvo fixo, distância, bandeira verde e perda de conexão. Não constitui teste no CSP real.

@@ -1,0 +1,3 @@
+ESR Rolling Start v0.5.2
+
+Após a bandeira verde, o HUD mantém as luzes por 3 segundos e então reduz sua janela a 1 x 1, oculta fundo, título, ícone e borda pela API Python. A janela continua registrada e recebendo comandos para reaparecer na próxima formação. A moldura nativa sob mouse/CSP ainda requer validação em jogo. Os dois apps usam o mesmo identificador de comunicação local v052; instale os dois juntos.

@@ -1,0 +1,13 @@
+ESR Rolling Start v0.7.0 — CSP Lua nativo
+
+IMPORTANTE: versão experimental, teste no Assetto Corsa antes da distribuição oficial.
+Não necessita Python, PowerShell, túnel ou servidor local. Requer CSP com suporte a apps Lua, web.get, web.post e JSON. O Worker v0.6.0 existente e o banco D1 são mantidos.
+
+1. Feche o jogo e o Content Manager. Remova as pastas Python antigas ESRRaceControl e ESRRollingStart de apps/python e antigas pastas ESR em apps/lua, se houver. Não remova outros apps.
+2. Extraia a pasta apps deste ZIP na raiz do Assetto Corsa. Abra o jogo e procure ESR Rolling Start na barra de apps (ative apps Lua no CSP/Content Manager, se necessário).
+3. O piloto não precisa de senha nem configuração. O endereço do Worker está incorporado no app.
+4. O cadastro dos carros é feito no Race Control antes da formação. O Worker salva as categorias no D1.
+5. A ordem de formação é fixada por categoria ao receber a ordem de formação (ou mudança de fila). Se não houver grid fornecido pelo Worker, utiliza posição de corrida ou estimativa pelo spline. Ainda não importa o grid oficial automaticamente.
+6. O efeito verde está no HUD, não na tela cheia. O conteúdo do HUD desaparece após 3 segundos; o comportamento da moldura depende do CSP.
+
+Limites: testes simulados Lua 5.4, sem acesso ao jogo, ao Windows ou à API real do CSP. Se aparecer erro de conexão, envie a captura e os logs CSP (Documentos/Assetto Corsa/logs, arquivos Lua/CSP disponíveis). O Worker utiliza um estado compartilhado para uma corrida por vez.

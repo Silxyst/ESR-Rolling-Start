@@ -1,0 +1,28 @@
+URL DEFINITIVA CONFIGURADA: https://esr-race-control.lessaispunk.workers.dev
+Os settings.ini ja contem este endereco. Apenas o administrador precisa preencher admin_token.
+Nao compartilhe o pacote admin depois de inserir a chave.
+
+ESR ROLLING START v0.6.0 — CLOUDFLARE WORKERS + D1
+
+Publicação (uma vez, pelo navegador; a interface do Cloudflare pode variar):
+1. Na conta Cloudflare, crie um banco D1 chamado esr-race-control-db.
+2. Abra o Console do D1 e execute todo o conteúdo de cloudflare/schema.sql.
+3. Em Workers & Pages, crie um Worker chamado esr-race-control (Hello World / iniciar do zero). Não altere o Worker de licenças da ESR.
+4. Abra Edit code, substitua todo o código pelo conteúdo de cloudflare/worker.js e publique (Deploy).
+5. No Worker, Settings / Bindings, adicione um binding do tipo D1 Database com nome DB, apontando para esr-race-control-db.
+6. Em Settings / Variables and Secrets, crie uma variável do tipo Secret chamada ADMIN_TOKEN. Use um token aleatório privado de pelo menos 24 caracteres. Salve e publique as alterações se necessário.
+7. Copie o endereço HTTPS workers.dev do Worker. Abra /state no navegador. Deve retornar JSON com as duas categorias em idle, limit false, car_models vazio. A URL real depende da sua conta.
+8. Feche AC/CM. Copie apps para a raiz do Assetto Corsa. Remova antes as pastas antigas ESRRaceControl e ESRRollingStart, guardando as configurações. Não instale componentes Lua antigos.
+9. Nos dois settings.ini, substitua url pelo endereço real HTTPS do Worker (sem /state). No Race Control, preencha admin_token com o mesmo segredo. Ambos mode=online. No piloto não há token.
+10. Ative os dois apps no Content Manager, entre no servidor da Assetto Hosting. Race Control: selecione TODAS AS CATEGORIAS, REINICIAR SESSÃO, ATUALIZAR na área CATEGORIAS DOS CARROS, selecione modelo e categoria, SALVAR CATEGORIA. Repita somente para os modelos novos. Confira /state. Distribua a pasta ESRRollingStart configurada com a URL aos pilotos, nunca o app admin com token.
+11. Teste com outro piloto: iniciar formação, fila única/dupla, limite 80 ativado manualmente, abortar, reiniciar, verde separadamente por categoria. Após todas as categorias liberadas, o HUD deve ocultar-se. Reinicie todas as categorias antes de cada nova corrida.
+
+Não precisa rodar control_server.py, Cloudflared ou PowerShell para hospedar. O Worker fica na nuvem. O computador do admin precisa estar conectado apenas enquanto controla a prova.
+
+IMPORTAÇÃO OPCIONAL: se já cadastrou modelos no servidor antigo, antes de cadastrar novos carros no Worker, execute uma única vez python exportar_cadastro.py CAMINHO_DO_server_config.json dentro de cloudflare. O SQL gerado importar_cadastro.sql não contém o token. Execute no console D1 depois do schema. Ele só importa em banco sem estado ou estado de revisão zero, evitando sobrescrever uma corrida existente. O estado importado começa aguardando. Se não tinha cadastro, ignore.
+
+ATENÇÃO: O Worker é compartilhado por uma corrida de cada vez. Não detecta automaticamente o servidor/sessão do AC, o grid oficial ou os admins da Assetto Hosting. O estado persiste no banco, então use REINICIAR SESSÃO antes de cada corrida. Pilotos que usem o mesmo endereço em outra sessão também podem receber os avisos. As categorias e o grid estão no D1, mas grid automático ainda não foi implementado. O limite de 80 é apenas visual. Os avisos não controlam fisicamente o carro. Não distribua a chave administrativa.
+
+A consulta do piloto é a cada ~1 s durante formação/aborto/limite, ~2 s aguardando e ~5 s quando ambas as classes estão liberadas, mais tempo da rede. Não há garantia de entrega instantânea; o painel consulta a cada ~0,5 s. Verifique as cotas do plano Cloudflare e o consumo: 40 pilotos x 600 segundos de formação / 1 segundo = cerca de 24.000 consultas, sem contar o admin e outras fases. Não foi possível verificar cotas atuais ou publicar na sua conta. O HTTPS usa certificados verificados, com CA bundle certifi incluso; compatibilidade do Python interno do AC ainda precisa ser testada.
+
+TESTES: 46 verificações do Worker em SQLite local (adaptador D1), sintaxe JS, compilação Python e inicialização TLS no Python do ambiente. Não é teste do serviço Cloudflare real nem do Assetto Corsa. O código Python do HUD foi reaproveitado da v0.5.3, com rede e versão atualizadas. Se falhar, envie py_log.txt e o JSON /state sem chaves privadas.

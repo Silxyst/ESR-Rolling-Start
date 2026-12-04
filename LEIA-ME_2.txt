@@ -1,0 +1,70 @@
+ESR ROLLING START v0.2 | PROTOTIPO MULTIPLAYER
+============================================
+App independente para Assetto Corsa (Python interno do jogo).
+Nenhum binario ou imagem do Real Penalty foi reaproveitado.
+
+1. INSTALACAO NOS PCS DOS PILOTOS
+- Copie a pasta apps do ZIP para a raiz do Assetto Corsa (mescle as pastas).
+  Exemplo: Steam/steamapps/common/assettocorsa/apps/python/ESRRollingStart/
+- Edite settings.ini: em [NETWORK], url = endereco do servico de controle.
+- Deixe admin_token vazio para pilotos. Nunca distribua a chave de admin.
+- No Content Manager, habilite ESRRollingStart em Settings > Assetto Corsa > Apps.
+- Entre na pista e abra ESR Rolling Start na barra lateral.
+
+2. SERVICO DE CONTROLE (PC DA ORGANIZACAO, VPS OU HOST COMPATIVEL)
+- Requer Python 3.8+ instalado nesse PC; nao e o Python interno do Assetto Corsa.
+- Abra server/server_config.json. Substitua o token de exemplo por um segredo
+  aleatorio, de preferencia 32 bytes. Gere pelo PowerShell ou terminal:
+  python -c "import secrets; print(secrets.token_urlsafe(32))"
+- Preencha as categorias e mapeie os pilotos ou IDs de modelos. Exemplo:
+  "categories": ["HYPERCAR", "LMGT3"],
+  "drivers": {"Piloto A": "HYPERCAR", "Piloto B": "LMGT3"},
+  "car_models": {"nome_da_pasta_do_mod": "LMGT3"},
+  "grid": {"HYPERCAR": [["Piloto A", "Piloto C"], ["Piloto D", "Piloto E"]]}
+  O grid e opcional. Cada lista representa uma fila, ordenada da frente para tras.
+  Cadastre nomes exatos e unicos como aparecem no jogo. Sem grid, o alvo local
+  e estimado pelo carro a frente na mesma faixa; o piloto pode selecionar outro
+  pelas setas. Sem cadastro de categoria, em multiclasses, nao recebe bandeira.
+  Com uma unica categoria, todos os pilotos pertencem a ela.
+- Execute dentro da pasta server: python control_server.py
+- Para teste no mesmo PC use a URL http://127.0.0.1:8765. Em LAN, execute com
+  python control_server.py --bind 0.0.0.0 e use o IP LAN no settings.ini.
+  Permita a porta TCP 8765 no firewall apenas na rede confiavel.
+- Para internet, mantenha bind local e use um proxy HTTPS com certificado valido;
+  configure a URL HTTPS nos clientes. Nao exponha o HTTP puro com credenciais.
+  O Python antigo do jogo pode exigir ajuste de compatibilidade TLS/certificados.
+  O endpoint /state e publico e mostra nomes cadastrados, categorias e grid.
+- O relay e independente do servidor Assetto Corsa; nao instala no Assetto Hosting
+  automaticamente. Pode rodar em outra maquina com conectividade aos clientes.
+
+3. ADMINISTRADORES
+- No settings.ini do PC do admin, preencha admin_token com o mesmo segredo do relay.
+- Reinicie o jogo. Abra ESR Race Control - Admin na barra lateral.
+- O painel somente aceita comandos quando o relay valida o token. Nao ha deteccao
+  automatica do status de admin do AC/Assetto Hosting nesta versao. Entregue a
+  credencial exclusivamente aos admins autorizados. O admin pode controlar mesmo
+  estando em outra categoria. Troque a chave e reinicie o relay para revogar acesso.
+- Selecione uma categoria com < e >, ou TODAS AS CATEGORIAS.
+- INICIAR FORMACAO: coloca a categoria em formacao e ativa aviso 80.
+- AVISO 80 ON/OFF: liga/desliga o aviso de velocidade sem liberar a largada.
+- BANDEIRA VERDE: libera a categoria em formacao e desliga seu aviso 80.
+- ABORTAR LARGADA: aborta a categoria ainda nao liberada e ativa aviso 80.
+  Para retomar, use INICIAR FORMACAO novamente e depois BANDEIRA VERDE.
+  Categorias ja liberadas nao sao afetadas pelo aborto.
+- RESETAR SESSAO: apaga o estado de largada da selecao. Use antes de cada corrida.
+  O relay nao detecta automaticamente mudanca de sessao; reiniciar apaga estados.
+- O painel mostra confirmacao HTTP; nao confirma que todos os pilotos receberam.
+
+4. HUD E LIMITACOES
+- Radar 2D em tempo real, zona verde, alerta de distancia e alinhamento, velocidade,
+  aviso de 80 km/h, bandeira verde e largada abortada. Azul = voce, amarelo = alvo.
+- Distancia longitudinal aproximada pela posicao 3D e orientacao de movimento,
+  descontando comprimento configurado do carro; em curvas a estimativa pode variar.
+- Ajuste os limites em [FORMATION]. Por padrao 7 a 18 m, ideal 12 m.
+- O aviso de 80 e visual, nao limita fisicamente o acelerador e nao aplica punicoes.
+- O polling e de aproximadamente 250 ms mais latencia da rede. Nao e instantaneo.
+- Nao ha marcacoes 3D projetadas no asfalto nesta versao; requer implementacao CSP Lua.
+- Nao ha garantia de ordem de grid sem cadastro; nao interfere no Real Penalty.
+- Sem conexao por mais de 3 segundos o HUD informa offline; nao presume bandeira verde.
+- Testado em Python com simulacao de API e HTTP local, nao dentro do jogo real.
+  Teste com dois ou mais pilotos antes de usar em um campeonato oficial.

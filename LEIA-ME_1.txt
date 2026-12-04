@@ -1,0 +1,72 @@
+ESR ROLLING START v0.5.2 — Português (Brasil)
+================================================
+
+INSTALAÇÃO / TESTE OFFLINE
+1. Feche o Assetto Corsa e o Content Manager. Faça backup dos settings.ini antigos.
+2. Remova as pastas antigas ESRRollingStart e ESRRaceControl de apps/python,
+   e ESRRollingRadar e ESRFormation3D de apps/lua, se existirem.
+   Não remova o Radar original do CSP.
+3. Extraia a pasta apps deste ZIP na raiz de assettocorsa (Steam).
+4. Em Settings > Assetto Corsa > Apps do Content Manager, habilite os apps Python:
+   ESRRollingStart e ESRRaceControl (este último apenas para direção de prova).
+5. Entre em corrida offline com bots, abra os dois apps na barra lateral.
+   Mova o HUD do piloto para a parte superior central da tela. Mova o carro
+   alguns metros para o radar calcular a direção de movimento.
+6. No Race Control, clique INICIAR FORMAÇÃO, depois FILA DUPLA ou FILA ÚNICA.
+   O aviso de 80 km/h deve continuar desligado até ATIVAR 80 KM/H.
+7. Clique BANDEIRA VERDE: o radar é ocultado, cinco luzes verdes piscam por
+   três segundos no HUD. Depois a janela do piloto é reduzida a 1 x 1, com título, ícone,
+   borda e fundo ocultados quando a API do AC permite. Para
+   uma nova formação, clique INICIAR FORMAÇÃO novamente no Race Control.
+   ABORTAR LARGADA mantém a formação; REINICIAR SESSÃO limpa o estado.
+
+O pacote piloto contém somente ESRRollingStart. Não há componente Lua ou
+bridge de arquivos com CSP nesta versão. O radar é esquemático, desenhado com
+primitivas da API Python do AC; não usa os modelos 3D do Radar de x4fab.
+O flash verde é limitado à janela do HUD, não à tela inteira.
+O modo offline é configurado por padrão e só simula ordens neste computador;
+não controla os bots, o acelerador nem as bandeiras oficiais do jogo.
+
+DISTÂNCIA E FORMAÇÃO
+Vermelho: abaixo de 7 m; amarelo: de 7 a menos de 10 m; verde: 10 a 14 m;
+amarelo: acima de 14 m. Sem alvo: neutro. Valores ajustáveis no settings.ini.
+A distância é uma estimativa longitudinal entre carros, descontando um
+comprimento fixo de carro. Pode ter erro em curvas, inclinações ou carros
+com comprimentos diferentes. A cor de distância não depende da velocidade.
+O alvo automático tenta usar a ordem estimada no traçado; se indisponível,
+usa o carro à frente na mesma fila; as setas no HUD
+permitem escolher manualmente um carro ou o modo líder. Sem grid cadastrado,
+a orientação de fila esquerda/direita absoluta não é garantida; a interface
+indica a formação escolhida e o alinhamento relativo ao carro alvo.
+
+MULTIPLAYER (somente pacote completo)
+Configure o serviço independente em server/server_config.json.
+- categories: lista de categorias.
+- drivers: nome exato do piloto -> categoria.
+- car_models: nome interno do carro -> categoria.
+- grid: opcional, categoria -> [fila esquerda, fila direita], cada lista
+  em ordem da frente para trás. Na fila única a ordem é intercalada.
+  Exemplo: "grid": {"HYPERCAR": [["Piloto A", "Piloto C"], ["Piloto B", "Piloto D"]]}
+  Nesse exemplo, a fila única é A, B, C, D. Use nomes únicos e exatos.
+- admin_token: gere uma credencial privada com pelo menos 16 caracteres.
+  Exemplo: python -c "import secrets; print(secrets.token_urlsafe(32))"
+Execute na pasta server: python control_server.py (Python 3.8+).
+URL de teste local: http://127.0.0.1:8765
+Para uso público, configure proxy HTTPS com certificado válido e firewall;
+não exponha HTTP sem criptografia nem distribua o token aos pilotos.
+Configure mode = online e url nos settings.ini dos apps Python.
+Configure admin_token SOMENTE no settings.ini de ESRRaceControl.
+O seletor do Race Control permite comandar cada categoria ou todas.
+A autorização online é por token, não pelo status admin do servidor AC.
+O serviço externo precisa estar acessível aos pilotos; a integração direta
+com Assetto Hosting não foi validada. /state é público e contém dados de grid.
+Em multiclasses, pilotos sem categoria cadastrada não recebem a largada.
+
+TESTES / LIMITAÇÕES
+67 verificações simuladas com API Python mockada e serviço HTTP real local,
+mais análise de sintaxe Python 3.3. Não são testes no Assetto Corsa real.
+Ver RESULTADO_TESTES.txt e TESTE_SIMULADO.py no pacote completo.
+A aparência do HUD, callbacks reais, fontes com acentos, ocultação completa
+(incluindo barra de título do jogo) e telemetria precisam de teste em jogo.
+Se algo não funcionar, envie Documentos/Assetto Corsa/logs/py_log.txt,
+log.txt e uma captura dos dois apps. Verifique se aparece v0.5.2 no HUD.

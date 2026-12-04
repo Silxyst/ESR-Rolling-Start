@@ -1,0 +1,7 @@
+{
+  "admin_token": "CHANGE_THIS_TO_A_LONG_RANDOM_TOKEN",
+  "categories": ["HYPERCAR", "LMGT3"],
+  "drivers": {},
+  "car_models": {},
+  "grid": {}
+}
