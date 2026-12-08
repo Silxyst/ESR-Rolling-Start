@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="230" viewBox="0 0 1200 230" role="img" aria-labelledby="title desc">
+<title id="title">Fluxo de largada ESR</title><desc id="desc">O Race Control inicia a formação, os pilotos alinham e mantêm a distância, e a direção libera a bandeira verde.</desc>
+<defs><linearGradient id="line" x1="0" x2="1"><stop stop-color="#42f5b3"/><stop offset="1" stop-color="#00b8d9"/></linearGradient></defs>
+<rect width="1200" height="230" rx="20" fill="#08171d"/>
+<g font-family="Arial,sans-serif" text-anchor="middle">
+ <path d="M270 108H355M565 108H650M860 108H945" stroke="url(#line)" stroke-width="4" stroke-linecap="round"/><path d="m344 98 12 10-12 10M639 98l12 10-12 10M934 98l12 10-12 10" fill="none" stroke="#42f5b3" stroke-width="3"/>
+ <g><rect x="45" y="50" width="225" height="116" rx="16" fill="#102d2a" stroke="#42f5b3"/><text x="157" y="91" fill="#42f5b3" font-size="13" font-weight="700" letter-spacing="2">01 • DIREÇÃO</text><text x="157" y="122" fill="#f2fff9" font-size="23" font-weight="700">FORMAÇÃO</text><text x="157" y="145" fill="#a8c7bc" font-size="13">Comando no Race Control</text></g>
+ <g><rect x="355" y="50" width="210" height="116" rx="16" fill="#102532" stroke="#00b8d9"/><text x="460" y="91" fill="#75eaff" font-size="13" font-weight="700" letter-spacing="2">02 • PILOTOS</text><text x="460" y="122" fill="#f2fff9" font-size="23" font-weight="700">ALINHAR</text><text x="460" y="145" fill="#a8c7bc" font-size="13">Fila e distância no HUD</text></g>
+ <g><rect x="650" y="50" width="210" height="116" rx="16" fill="#102d2a" stroke="#42f5b3"/><text x="755" y="91" fill="#42f5b3" font-size="13" font-weight="700" letter-spacing="2">03 • CONTROLE</text><text x="755" y="122" fill="#f2fff9" font-size="23" font-weight="700">MANTER 80</text><text x="755" y="145" fill="#a8c7bc" font-size="13">Ritmo e posição</text></g>
+ <g><rect x="945" y="50" width="210" height="116" rx="16" fill="#263b1d" stroke="#c2f36b"/><text x="1050" y="91" fill="#d9ff9b" font-size="13" font-weight="700" letter-spacing="2">04 • LARGADA</text><text x="1050" y="122" fill="#f2fff9" font-size="23" font-weight="700">BANDEIRA VERDE</text><text x="1050" y="145" fill="#c2d6a9" font-size="13">Categoria liberada</text></g>
+ <text x="600" y="205" fill="#78988d" font-size="12" letter-spacing="3">RACE CONTROL → HUD DO PILOTO → GREEN FLAG</text>
+</g></svg>
