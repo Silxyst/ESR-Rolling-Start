@@ -1,12 +1,45 @@
-# ESR Rolling Start
+<div align="center">
 
-Sistema de controle de largada rolante (rolling start) para Assetto Corsa com Content Manager e CSP. Suporta duas implementações: **Lua nativa** (recomendada, sem dependências) e **Python** (legado).
+<img src="docs/rolling-start-hero.svg" width="100%" alt="ESR Rolling Start — formação precisa, largada sob controle">
+
+<p>
+  <a href="#-instalação-rápida-app-lua---recomendado"><img src="https://img.shields.io/badge/INSTALAR-LUA_NATIVO-42dca7?style=for-the-badge&logo=lua&logoColor=07151a" alt="Instalar Lua nativo"></a>
+  <a href="docs/CONFIGURACAO_WORKER.md"><img src="https://img.shields.io/badge/CONFIGURAR-CLOUDFLARE-00b8d9?style=for-the-badge&logo=cloudflare&logoColor=white" alt="Configurar Cloudflare"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/VER-CHANGELOG-c2f36b?style=for-the-badge&logo=github&logoColor=07151a" alt="Ver changelog"></a>
+</p>
+
+<img src="https://img.shields.io/badge/ASSETTO_CORSA-PC-142b35?style=flat-square&logo=steam" alt="Assetto Corsa PC">
+<img src="https://img.shields.io/badge/CSP-0.1.79%2B-42dca7?style=flat-square" alt="CSP 0.1.79+">
+<img src="https://img.shields.io/badge/IMPLEMENTAÇÃO-LUA_RECOMENDADA-00b8d9?style=flat-square" alt="Lua recomendada">
+<img src="https://img.shields.io/badge/MULTICLASS-HYPERCAR_%2B_LMGT3-c2f36b?style=flat-square" alt="Suporte multiclass">
+<a href="LICENSE"><img src="https://img.shields.io/github/license/Silxyst/ESR-Rolling-Start?style=flat-square" alt="Licença MIT"></a>
+
+<p><strong>Controle de largadas rolantes para corridas de endurance.</strong><br>
+Direção organiza a formação. Os pilotos acompanham as instruções no HUD. A bandeira verde libera a categoria.</p>
+
+<p>
+  <a href="#-visão-geral">Visão geral</a> ·
+  <a href="#-instalação-rápida-app-lua---recomendado">Instalação</a> ·
+  <a href="#-uso-durante-a-corrida">Durante a corrida</a> ·
+  <a href="#-configuração-avançada">Configuração</a> ·
+  <a href="#-troubleshooting">Ajuda</a>
+</p>
+
+</div>
 
 ---
 
 ## 🎯 Visão Geral
 
 O **ESR Rolling Start** gerencia formações de largada para múltiplas categorias (ex: HYPERCAR, LMGT3) em corridas de endurance. O administrador controla a prova via painel web/Worker Cloudflare; os pilotos recebem indicações visuais no HUD (fila única/dupla, distância ao carro à frente, limite 80 km/h, bandeira verde).
+
+### Da formação à bandeira verde
+
+<img src="docs/rolling-start-flow.svg" width="100%" alt="Fluxo de largada: direção inicia formação, pilotos alinham, mantêm o limite e recebem bandeira verde">
+
+| 🏁 Race Control | 🚗 HUD do piloto | 🟢 Liberação |
+|:---|:---|:---|
+| Inicia ou aborta a formação por categoria. | Exibe fila, distância, alinhamento e limite de velocidade. | A direção libera a categoria com o comando `green`. |
 
 ### Arquitetura
 
